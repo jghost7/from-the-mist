@@ -1,12 +1,24 @@
 name: build
 
-# Every push and pull request builds the mod. Pushing a tag like v1.0.0 also publishes
-# a GitHub Release with the jar attached, versioned from the tag.
+# Every push and pull request builds the mod.
+# Pushing a tag like v1.0.2 also publishes that version: a GitHub Release with the jar, and the same jar to
+# CurseForge. Release notes for both are that version's section of curseforge/changelog.md.
+# "Run workflow" with a version number publishes an already-tagged version to CurseForge only.
+#
+# CurseForge needs two things set on the repository (Settings > Secrets and variables > Actions):
+#   secret   CF_API_KEY      a CurseForge API token (authors.curseforge.com > API tokens)
+#   variable CF_PROJECT_ID   the project's numeric ID
+# Without them the CurseForge step is skipped and everything else still runs.
 on:
   push:
     branches: [main]
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version already tagged, to publish to CurseForge (for example 1.0.1)'
+        required: true
 
 permissions:
   contents: write
@@ -14,8 +26,27 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
     steps:
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+            echo "ref=refs/tags/v${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            echo "ref=$GITHUB_REF" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+            echo "ref=$GITHUB_REF" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.version.outputs.ref }}
 
       - uses: actions/setup-java@v5
         with:
@@ -26,8 +57,8 @@ jobs:
 
       - name: Build
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            ./gradlew build -Pversion="${GITHUB_REF_NAME#v}"
+          if [[ -n "${{ steps.version.outputs.version }}" ]]; then
+            ./gradlew build -Pversion="${{ steps.version.outputs.version }}"
           else
             ./gradlew build
           fi
@@ -40,10 +71,34 @@ jobs:
           name: from-the-mist
           path: build/libs/*.jar
 
-      - name: Release
+      - name: Release notes for this version
+        if: steps.version.outputs.version != ''
+        run: |
+          awk -v v="## ${{ steps.version.outputs.version }}" '$0 == v {on = 1; next} /^## / {on = 0} on' curseforge/changelog.md > notes.md
+          [ -s notes.md ] || echo "No changelog entry for this version." > notes.md
+          cat notes.md
+
+      - name: GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          name: From the Mist ${{ steps.version.outputs.version }} (Fabric 26.3)
+          body_path: notes.md
           prerelease: true
           files: build/libs/*.jar
+
+      - name: CurseForge
+        if: steps.version.outputs.version != '' && env.CF_API_KEY != '' && env.CF_PROJECT_ID != ''
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          curseforge-id: ${{ env.CF_PROJECT_ID }}
+          curseforge-token: ${{ env.CF_API_KEY }}
+          files: build/libs/*.jar
+          name: From the Mist ${{ steps.version.outputs.version }} (Fabric 26.3)
+          version: ${{ steps.version.outputs.version }}
+          version-type: beta
+          changelog-file: notes.md
+          loaders: fabric
+          game-versions: '26.3'
+          java: '25'
+          dependencies: fabric-api(required)
