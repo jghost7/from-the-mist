@@ -1,5 +1,6 @@
 package fromthemist.entity;
 
+import fromthemist.ModContent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -196,7 +197,7 @@ public class HollowEntity extends Monster {
 			}
 
 			float hardness = state.getDestroySpeed(level, pos);
-			if (hardness >= 0.0F && hardness <= 3.0F + stage && !WardManager.isProtected(level, pos)) {
+			if (hardness >= 0.0F && hardness <= 3.0F + stage && !state.is(ModContent.HOLLOW_PROOF) && !WardManager.isProtected(level, pos)) {
 				return pos;
 			}
 		}

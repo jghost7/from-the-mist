@@ -1,5 +1,6 @@
 package fromthemist.entity;
 
+import fromthemist.MistState;
 import fromthemist.ModSounds;
 import fromthemist.rpg.Rpg;
 import fromthemist.rpg.Talent;
@@ -87,7 +88,7 @@ public class StingerEntity extends Monster {
 			Player player = level.getNearestPlayer(this, 56.0);
 			if (player != null && !player.isCreative() && !player.isSpectator()) {
 				BlockPos at = player.blockPosition().above();
-				if (level.getBrightness(LightLayer.BLOCK, at) >= 9) {
+				if (level.getBrightness(LightLayer.BLOCK, at) >= 9 && !MistState.get(level).lanternNear(level, at)) {
 					this.setTarget(player);
 				}
 			}

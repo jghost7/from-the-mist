@@ -4,6 +4,9 @@
 - The Hollow are close to silent: no sound at a distance, and only a quiet breath or the odd whisper when one is near.
 - The talisman shows its charge: a bar of seven notches on the block and the item, one lit per night left. It glows less as it drains.
 - Every dusk you are told how many nights the nearest talisman holds.
+- New: the mist compass (essence + compass) points at the bank of mist and reads out the distance when held.
+- New: the mistglass lantern (essence + lantern + glass) is a light that does not draw Stingers.
+- New: the bound door (essence + iron door) opens by hand and cannot be broken by the Hollow.
 
 ## 1.0.0
 

@@ -59,6 +59,92 @@ for item in ("talisman", "mist_essence"):
     write(f"assets/{NS}/items/{item}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}})
     write(f"assets/{NS}/models/item/{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{item}"}})
 
+# ---------------------------------------------------------------- mist compass
+# The needle is the game's own: the compass property aimed at the lodestone tracker the server keeps on the item.
+# The frames are the vanilla compass models, tinted the colour of the mist.
+MIST_TINT = [{"type": "minecraft:constant", "value": -6502184}]
+write(f"assets/{NS}/items/mist_compass.json", {"model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:compass",
+    "target": "lodestone",
+    "scale": 32.0,
+    "entries": [{"model": {"type": "minecraft:model", "model": f"minecraft:item/compass_{(16 + i) % 32:02d}", "tints": MIST_TINT},
+                 "threshold": max(0.0, i - 0.5)} for i in range(33)],
+}})
+
+# ---------------------------------------------------------------- mistglass lantern
+LANTERN = "#lantern"
+
+
+def face(uv):
+    return {"uv": uv, "texture": LANTERN}
+
+
+def lantern_model(hanging):
+    lift = 1 if hanging else 0
+    side, cap_side, rod = face([0, 2, 6, 9]), face([1, 0, 5, 2]), face([11, 1, 12, 7])
+    elements = [
+        {"from": [5, lift, 5], "to": [11, 7 + lift, 11],
+         "faces": {"down": face([0, 9, 6, 15]), "up": face([0, 9, 6, 15]), "north": side, "south": side, "west": side, "east": side}},
+        {"from": [6, 7 + lift, 6], "to": [10, 9 + lift, 10],
+         "faces": {"down": face([1, 10, 5, 14]), "up": face([1, 10, 5, 14]), "north": cap_side, "south": cap_side, "west": cap_side, "east": cap_side}},
+        {"from": [7.5, 9 + lift, 7.5], "to": [8.5, 16 if hanging else 11, 8.5],
+         "faces": {"up": face([11, 1, 12, 2]), "north": rod, "south": rod, "west": rod, "east": rod}},
+    ]
+    return {"parent": "minecraft:block/block", "textures": {"lantern": f"{NS}:block/mistglass_lantern", "particle": f"{NS}:block/mistglass_lantern"},
+            "elements": elements}
+
+
+write(f"assets/{NS}/models/block/mistglass_lantern.json", lantern_model(False))
+write(f"assets/{NS}/models/block/mistglass_lantern_hanging.json", lantern_model(True))
+write(f"assets/{NS}/blockstates/mistglass_lantern.json", {"variants": {
+    "hanging=false": {"model": f"{NS}:block/mistglass_lantern"},
+    "hanging=true": {"model": f"{NS}:block/mistglass_lantern_hanging"},
+}})
+
+# ---------------------------------------------------------------- bound door (the same 32 states as any door)
+DOOR_TEX = {"bottom": f"{NS}:block/bound_door_bottom", "top": f"{NS}:block/bound_door_top"}
+door_states = {}
+for facing, base in {"east": 0, "south": 90, "west": 180, "north": 270}.items():
+    for half, part in (("lower", "bottom"), ("upper", "top")):
+        for hinge in ("left", "right"):
+            for is_open in (False, True):
+                name = f"{part}_{hinge}" + ("_open" if is_open else "")
+                write(f"assets/{NS}/models/block/bound_door_{name}.json", {"parent": f"minecraft:block/door_{name}", "textures": DOOR_TEX})
+                turn = (base if not is_open else base + (90 if hinge == "left" else 270)) % 360
+                entry = {"model": f"{NS}:block/bound_door_{name}"}
+                if turn:
+                    entry["y"] = turn
+                door_states[f"facing={facing},half={half},hinge={hinge},open={str(is_open).lower()}"] = entry
+write(f"assets/{NS}/blockstates/bound_door.json", {"variants": door_states})
+
+for item in ("mistglass_lantern", "bound_door"):
+    write(f"assets/{NS}/items/{item}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}})
+    write(f"assets/{NS}/models/item/{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{item}"}})
+
+for name, extra in (("mist_compass", ["minecraft:compass"]), ("mistglass_lantern", ["minecraft:lantern", "minecraft:glass"]), ("bound_door", ["minecraft:iron_door"])):
+    write(f"data/{NS}/recipe/{name}.json", {
+        "type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": [f"{NS}:mist_essence"] + extra,
+        "result": {"id": f"{NS}:{name}"},
+    })
+
+write(f"data/{NS}/loot_table/blocks/mistglass_lantern.json", {
+    "type": "minecraft:block",
+    "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:mistglass_lantern"}]}],
+})
+write(f"data/{NS}/loot_table/blocks/bound_door.json", {
+    "type": "minecraft:block",
+    "pools": [{"rolls": 1, "entries": [{
+        "type": "minecraft:item", "name": f"{NS}:bound_door",
+        "condition": {"type": "minecraft:match_block", "blocks": f"{NS}:bound_door", "state": {"half": "lower"}},
+    }]}],
+})
+write(f"data/{NS}/tags/block/hollow_proof.json", {"values": [f"{NS}:bound_door"]})
+write("data/minecraft/tags/block/doors.json", {"values": [f"{NS}:bound_door"]})
+write("data/minecraft/tags/block/mineable/axe.json", {"values": [f"{NS}:bound_door"]})
+write("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{NS}:mistglass_lantern", f"{NS}:talisman"]})
+
 # The talisman item shows the charge it will place with (the block_state component the block's loot table copies).
 write(f"assets/{NS}/items/talisman.json", {"model": {
     "type": "minecraft:select",
@@ -74,6 +160,12 @@ SUBTITLES = json.load(open(os.path.join(os.path.dirname(__file__), "sound_subtit
 write(f"assets/{NS}/lang/en_us.json", SUBTITLES | {
     "block.fromthemist.talisman": "Talisman",
     "item.fromthemist.mist_essence": "Mist Essence",
+    "item.fromthemist.mist_compass": "Mist Compass",
+    "block.fromthemist.mistglass_lantern": "Mistglass Lantern",
+    "block.fromthemist.bound_door": "Bound Door",
+    "message.fromthemist.compass_none": "The needle wanders. There is no mist.",
+    "message.fromthemist.compass_inside": "The needle spins. You are in it.",
+    "message.fromthemist.compass_distance": "Mist %s blocks to the %s",
     "entity.fromthemist.hollow": "Hollow",
     "entity.fromthemist.skitterer": "Skitterer",
     "entity.fromthemist.stinger": "Stinger",

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "fromthemist:block/mistglass_lantern"
+    },
+    "hanging=true": {
+      "model": "fromthemist:block/mistglass_lantern_hanging"
+    }
+  }
+}

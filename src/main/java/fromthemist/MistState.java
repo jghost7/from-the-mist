@@ -44,7 +44,8 @@ public class MistState extends SavedData {
 		Codec.DOUBLE.optionalFieldOf("vel_x", 0.0).forGetter(s -> s.velX),
 		Codec.DOUBLE.optionalFieldOf("vel_z", 0.0).forGetter(s -> s.velZ),
 		Codec.LONG.listOf().fieldOf("talismans").forGetter(s -> s.talismans),
-		Codec.unboundedMap(Codec.STRING, Progress.CODEC).optionalFieldOf("players", Map.of()).forGetter(s -> s.players)
+		Codec.unboundedMap(Codec.STRING, Progress.CODEC).optionalFieldOf("players", Map.of()).forGetter(s -> s.players),
+		Codec.LONG.listOf().optionalFieldOf("lanterns", List.of()).forGetter(s -> s.lanterns)
 	).apply(i, MistState::new));
 
 	public static final SavedDataType<MistState> TYPE = new SavedDataType<>(
@@ -65,6 +66,10 @@ public class MistState extends SavedData {
 	public double velX;
 	public double velZ;
 	public final List<Long> talismans = new ArrayList<>();
+	/** Where mistglass lanterns stand. */
+	public final List<Long> lanterns = new ArrayList<>();
+	/** Stingers ignore light this close to a mistglass lantern. */
+	public static final double LANTERN_REACH = 7.0;
 	/** Each player's level, talents and skills, by player id. */
 	public final Map<String, Progress> players = new HashMap<>();
 
@@ -73,7 +78,7 @@ public class MistState extends SavedData {
 
 	private MistState(
 		final int phase, final int phaseTicks, final long lastDawn, final long lastDusk, final int mistsSeen, final int nights,
-		final double centerX, final double centerZ, final double velX, final double velZ, final List<Long> talismans, final Map<String, Progress> players
+		final double centerX, final double centerZ, final double velX, final double velZ, final List<Long> talismans, final Map<String, Progress> players, final List<Long> lanterns
 	) {
 		this.phase = phase == MIST || phase == RECEDING ? phase : CLEAR;
 		this.phaseTicks = phaseTicks;
@@ -87,6 +92,7 @@ public class MistState extends SavedData {
 		this.velZ = velZ;
 		this.talismans.addAll(talismans);
 		this.players.putAll(players);
+		this.lanterns.addAll(lanterns);
 	}
 
 	public static MistState get(final ServerLevel level) {
@@ -118,6 +124,33 @@ public class MistState extends SavedData {
 	/** 0 on the first nights, up to MAX_STAGE. */
 	public int stage() {
 		return Math.min(MAX_STAGE, this.nights / NIGHTS_PER_STAGE);
+	}
+
+	public void addLantern(final BlockPos pos) {
+		long key = pos.asLong();
+		if (!this.lanterns.contains(key)) {
+			this.lanterns.add(key);
+			this.setDirty();
+		}
+	}
+
+	/** True when a mistglass lantern stands within LANTERN_REACH of the position. Forgets lanterns that are gone. */
+	public boolean lanternNear(final ServerLevel level, final BlockPos pos) {
+		for (int i = this.lanterns.size() - 1; i >= 0; i--) {
+			BlockPos lantern = BlockPos.of(this.lanterns.get(i));
+			if (!lantern.closerThan(pos, LANTERN_REACH) || !level.isLoaded(lantern)) {
+				continue;
+			}
+
+			if (level.getBlockState(lantern).is(ModContent.MIST_LANTERN)) {
+				return true;
+			}
+
+			this.lanterns.remove(i);
+			this.setDirty();
+		}
+
+		return false;
 	}
 
 	public void addTalisman(final BlockPos pos) {

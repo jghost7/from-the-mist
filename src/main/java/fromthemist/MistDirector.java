@@ -1,5 +1,11 @@
 package fromthemist;
 
+import net.minecraft.world.item.component.LodestoneTracker;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.GlobalPos;
+import java.util.Optional;
 import fromthemist.entity.HollowEntity;
 import fromthemist.entity.LeviathanEntity;
 import fromthemist.entity.SkittererEntity;
@@ -80,6 +86,7 @@ public final class MistDirector {
 		if (time % 20L == 0L) {
 			for (ServerPlayer player : level.players()) {
 				ServerPlayNetworking.send(player, new MistPayload(state.intensityAt(player.getX(), player.getZ())));
+				aimCompasses(level, state, player, time);
 			}
 		}
 
@@ -172,6 +179,46 @@ public final class MistDirector {
 			if (state.edgeDistance(listener.getX(), listener.getZ()) < 60.0) {
 				tell(level, listener, Component.translatable("message.fromthemist.mist_leaving"), SoundEvents.AMETHYST_BLOCK_RESONATE, 2.0F, 0.5F);
 			}
+		}
+	}
+
+	/**
+	 * Every mist compass a player carries points at the bank through the vanilla lodestone tracker, so the needle
+	 * is drawn by the game itself. With no bank there is no target and the needle wanders. Holding one also reads
+	 * out the distance.
+	 */
+	private static void aimCompasses(final ServerLevel level, final MistState state, final ServerPlayer player, final long time) {
+		// Re-aim only when the bank has drifted a fair way, so a held compass is not re-equipped every second.
+		GlobalPos target = state.phase == MistState.MIST
+			? GlobalPos.of(Level.OVERWORLD, new BlockPos(Mth.floor(state.centerX / 12.0) * 12, 64, Mth.floor(state.centerZ / 12.0) * 12))
+			: null;
+		Inventory inventory = player.getInventory();
+		boolean held = false;
+		for (int slot = 0; slot <= Inventory.SLOT_OFFHAND; slot++) {
+			ItemStack stack = inventory.getItem(slot);
+			if (!stack.is(ModContent.MIST_COMPASS)) {
+				continue;
+			}
+
+			LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
+			if (target == null) {
+				if (tracker != null) {
+					stack.remove(DataComponents.LODESTONE_TRACKER);
+				}
+			} else if (tracker == null || !tracker.target().equals(Optional.of(target))) {
+				stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(target), false));
+			}
+
+			held |= slot == inventory.getSelectedSlot() || slot == Inventory.SLOT_OFFHAND;
+		}
+
+		if (held && time % 40L == 0L) {
+			double edge = state.edgeDistance(player.getX(), player.getZ());
+			player.sendOverlayMessage(target == null
+				? Component.translatable("message.fromthemist.compass_none")
+				: edge <= 0.0
+					? Component.translatable("message.fromthemist.compass_inside")
+					: Component.translatable("message.fromthemist.compass_distance", (int) edge, direction(state, player)));
 		}
 	}
 

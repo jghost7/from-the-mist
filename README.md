@@ -84,6 +84,9 @@ Progress is saved with the world, per player, and kept through death. Every numb
 | Mending book | 4 essence + a book, any arrangement |
 | Enchanted golden apple | 8 essence around a golden apple |
 | Totem of undying | essence, emerald, essence / essence, gold block, essence / essence in the bottom middle |
+| **Mist compass** | 1 essence + a compass. The needle points at the bank of mist; held, it reads out the distance. With no mist about, the needle wanders. |
+| **Mistglass lantern** | 1 essence + a lantern + glass. A light Stingers ignore: they are not drawn to any light within 7 blocks of one. |
+| **Bound door** | 1 essence + an iron door. Opens by hand, and the Hollow cannot break it at any stage. It does not ward a room: without a talisman they still come through the walls. |
 
 Deep underground (about 14 blocks below the surface) nothing spawns on you, but the Hollow dig.
 

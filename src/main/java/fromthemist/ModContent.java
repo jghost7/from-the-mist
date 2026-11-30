@@ -1,5 +1,9 @@
 package fromthemist;
 
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.tags.TagKey;
 import java.util.function.Function;
 
 import fromthemist.entity.ColossusEntity;
@@ -38,6 +42,26 @@ public final class ModContent {
 
 	public static final Item TALISMAN_ITEM = item("talisman", p -> new BlockItem(TALISMAN, p), new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
 	public static final Item MIST_ESSENCE = item("mist_essence", Item::new, new Item.Properties());
+
+	/** Blocks the Hollow cannot break at any stage (data/fromthemist/tags/block/hollow_proof.json). */
+	public static final TagKey<Block> HOLLOW_PROOF = TagKey.create(Registries.BLOCK, FromTheMist.id("hollow_proof"));
+
+	public static final Block MIST_LANTERN = Blocks.register(
+		ResourceKey.create(Registries.BLOCK, FromTheMist.id("mistglass_lantern")),
+		MistLanternBlock::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.LANTERN).lightLevel(state -> 12).noOcclusion().pushReaction(PushReaction.POPPED)
+	);
+	/** Opens by hand like a wooden door, but is bound with essence: see HOLLOW_PROOF. */
+	public static final Block BOUND_DOOR = Blocks.register(
+		ResourceKey.create(Registries.BLOCK, FromTheMist.id("bound_door")),
+		p -> new DoorBlock(BlockSetType.OAK, p),
+		BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(5.0F, 12.0F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.POPPED)
+	);
+
+	public static final Item MIST_LANTERN_ITEM = item("mistglass_lantern", p -> new BlockItem(MIST_LANTERN, p), new Item.Properties().useBlockDescriptionPrefix());
+	public static final Item BOUND_DOOR_ITEM = item("bound_door", p -> new DoubleHighBlockItem(BOUND_DOOR, p), new Item.Properties().useBlockDescriptionPrefix());
+	/** Points at the bank of mist while there is one; MistDirector keeps its lodestone tracker aimed. */
+	public static final Item MIST_COMPASS = item("mist_compass", Item::new, new Item.Properties().stacksTo(1));
 
 	public static final EntityType<HollowEntity> HOLLOW = entity("hollow",
 		EntityType.Builder.of(HollowEntity::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(10));
@@ -80,6 +104,9 @@ public final class ModContent {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			output.accept(TALISMAN_ITEM);
 			output.accept(MIST_ESSENCE);
+			output.accept(MIST_COMPASS);
+			output.accept(MIST_LANTERN_ITEM);
+			output.accept(BOUND_DOOR_ITEM);
 		});
 	}
 }

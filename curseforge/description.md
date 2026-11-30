@@ -31,6 +31,12 @@ Nothing from the mist can leave it. Step out of the bank and they dissolve behin
 
 Skitterers and Stingers drop **mist essence**, and nothing else does. Essence recharges a talisman and crafts new ones. It also crafts a Mending book, an enchanted golden apple and a totem of undying, and mist creatures drop iron, gold, emeralds, diamonds and good experience besides.
 
+Essence also makes three things of its own:
+
+- **Mist compass**: points at the bank of mist, to hunt it or to stay out of its way.
+- **Mistglass lantern**: a light that Stingers ignore.
+- **Bound door**: a door the Hollow cannot break. It will not save a room that has no talisman.
+
 So the loop is: build and prepare by day, seal the room by night, and when the mist comes, decide how much you need what is in it.
 
 ## Your character

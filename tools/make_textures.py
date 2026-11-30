@@ -263,6 +263,77 @@ for charge in range(8):
     save(opaque(talisman(charge)), "block", f"talisman_{charge}.png")
 save(talisman(7), "item", "talisman.png")
 
+# ---------------------------------------------------------------- Mistglass lantern
+# Block sheet follows the layout the lantern models in tools/make_assets.py read:
+# sides (0..5, 2..8), top and bottom (0..5, 9..14), cap sides (1..4, 0..1), rod and handle (11..12, 1..7).
+METAL = (38, 44, 50, 255)
+t = Image.new("RGBA", (16, 16), METAL)
+px = t.load()
+for y in range(2, 9):
+    for x in range(0, 6):
+        frame = x in (0, 5) or y in (2, 8)
+        core = 2 <= x <= 3 and 4 <= y <= 6
+        px[x, y] = METAL if frame else ((236, 252, 250, 255) if core else (150, 214, 222, 255))
+for y in range(9, 15):
+    for x in range(0, 6):
+        px[x, y] = (58, 66, 74, 255) if 1 <= x <= 4 and 10 <= y <= 13 else METAL
+for y in range(0, 2):
+    for x in range(1, 5):
+        px[x, y] = (58, 66, 74, 255)
+for y in range(1, 13):
+    for x in range(11, 14):
+        px[x, y] = (70, 78, 86, 255) if y % 2 else (46, 52, 58, 255)
+save(t, "block", "mistglass_lantern.png")
+
+t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+px = t.load()
+for y in range(5, 14):
+    for x in range(4, 12):
+        frame = x in (4, 11) or y in (5, 13)
+        core = 7 <= x <= 8 and 8 <= y <= 10
+        px[x, y] = METAL if frame else ((236, 252, 250, 255) if core else (150, 214, 222, 255))
+for x in range(6, 10):
+    px[x, 4] = (58, 66, 74, 255)
+    px[x, 3] = METAL
+for (x, y) in ((7, 2), (8, 2), (6, 1), (9, 1), (7, 0), (8, 0)):
+    px[x, y] = (70, 78, 86, 255)
+save(t, "item", "mistglass_lantern.png")
+
+
+# ---------------------------------------------------------------- Bound door (two block halves and an item icon)
+def door_half(top):
+    t = noise((16, 16), (56, 49, 46), 5, 81 if top else 82)
+    px = t.load()
+    for x in (0, 5, 10, 15):                                 # plank seams
+        for y in range(16):
+            px[x, y] = (34, 29, 27, 255)
+    for y in ((2, 3, 12, 13) if top else (3, 4, 12, 13)):    # iron bands
+        for x in range(16):
+            px[x, y] = (86, 92, 98, 255) if y in (2, 12, 3 if not top else 2) else (62, 68, 74, 255)
+        for x in (2, 7, 13):
+            px[x, y] = (176, 196, 200, 255)                  # pale studs
+    if top:
+        for y in range(5, 10):                               # a barred slot to look through, dark
+            for x in range(5, 11):
+                px[x, y] = (86, 92, 98, 255) if x in (5, 7, 10) or y in (5, 9) else (14, 16, 20, 255)
+    else:
+        for (x, y) in ((7, 7), (8, 7), (6, 8), (9, 8), (7, 9), (8, 9)):
+            px[x, y] = (70, 60, 56, 255)                     # the mark, carved
+        px[7, 8] = (214, 84, 50, 255)                        # and lit
+        px[8, 8] = (214, 84, 50, 255)
+        px[12, 6] = (176, 196, 200, 255)                     # handle
+        px[12, 7] = (120, 132, 138, 255)
+    return t
+
+
+top, bottom = door_half(True), door_half(False)
+save(top, "block", "bound_door_top.png")
+save(bottom, "block", "bound_door_bottom.png")
+icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+icon.paste(top.resize((8, 8), Image.NEAREST), (4, 0))
+icon.paste(bottom.resize((8, 8), Image.NEAREST), (4, 8))
+save(icon, "item", "bound_door.png")
+
 # ---------------------------------------------------------------- Mist essence (16x16)
 t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 px = t.load()

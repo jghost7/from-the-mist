@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "fromthemist:block/bound_door_bottom",
+    "top": "fromthemist:block/bound_door_top"
+  }
+}

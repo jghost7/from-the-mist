@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "fromthemist:mist_essence",
+    "minecraft:compass"
+  ],
+  "result": {
+    "id": "fromthemist:mist_compass"
+  }
+}

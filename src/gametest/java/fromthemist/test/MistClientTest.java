@@ -274,6 +274,30 @@ public class MistClientTest implements FabricClientGameTest {
 				throw new AssertionError("a killed skitterer should always drop mist essence");
 			}
 
+			// The crafted items: the door and lantern place, the lantern shields its surroundings, the compass finds the bank.
+			server.runCommand("execute as @a at @s run setblock ~2 ~ ~3 fromthemist:bound_door[half=lower,facing=north]");
+			server.runCommand("execute as @a at @s run setblock ~2 ~1 ~3 fromthemist:bound_door[half=upper,facing=north]");
+			server.runCommand("execute as @a at @s run setblock ~ ~ ~3 fromthemist:mistglass_lantern");
+			server.runCommand("execute as @a at @s run setblock ~-2 ~3 ~3 minecraft:stone");
+			server.runCommand("execute as @a at @s run setblock ~-2 ~2 ~3 fromthemist:mistglass_lantern[hanging=true]");
+			server.runCommand("item replace entity @a hotbar.3 with fromthemist:mist_compass");
+			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
+			context.waitTicks(50);
+			context.takeScreenshot("7_items");
+			String items = server.computeOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().get(0);
+				ServerLevel overworld = s.overworld();
+				BlockPos at = player.blockPosition();
+				return overworld.getBlockState(at.offset(2, 0, 3)).is(fromthemist.ModContent.BOUND_DOOR) + " "
+					+ overworld.getBlockState(at.offset(2, 0, 3)).is(fromthemist.ModContent.HOLLOW_PROOF) + " "
+					+ MistState.get(overworld).lanternNear(overworld, at) + " "
+					+ MistState.get(overworld).lanternNear(overworld, at.offset(40, 0, 0)) + " "
+					+ player.getInventory().getItem(3).has(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
+			});
+			if (!items.equals("true true true false true")) {
+				throw new AssertionError("door placed, door hollow-proof, lantern near, lantern far, compass aimed: got " + items);
+			}
+
 			// Dying in a standard world: what you wear and hold on your bar comes back with you, the pack stays behind.
 			server.runCommand("kill @e[type=!player]");
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:iron_sword");
