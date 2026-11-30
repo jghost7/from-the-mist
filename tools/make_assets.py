@@ -22,7 +22,7 @@ ROT = {"north": 0, "east": 90, "south": 180, "west": 270}
 variants = {}
 for facing, y in ROT.items():
     for charge in range(8):
-        model = {"model": f"{NS}:block/talisman_cracked" if charge <= 1 else f"{NS}:block/talisman"}
+        model = {"model": f"{NS}:block/talisman_{charge}"}
         if y:
             model["y"] = y
         variants[f"charge={charge},facing={facing}"] = model
@@ -46,13 +46,27 @@ def talisman_model(texture):
     }
 
 
-write(f"assets/{NS}/models/block/talisman.json", talisman_model(f"{NS}:block/talisman"))
-write(f"assets/{NS}/models/block/talisman_cracked.json", talisman_model(f"{NS}:block/talisman_cracked"))
+for stale in ("talisman.json", "talisman_cracked.json"):
+    path = os.path.join(RES, "assets", NS, "models", "block", stale)
+    if os.path.exists(path):
+        os.remove(path)
+for charge in range(8):
+    write(f"assets/{NS}/models/block/talisman_{charge}.json", talisman_model(f"{NS}:block/talisman_{charge}"))
+    write(f"assets/{NS}/models/item/talisman_{charge}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/talisman_{charge}"}})
 
 # ---------------------------------------------------------------- items
 for item in ("talisman", "mist_essence"):
     write(f"assets/{NS}/items/{item}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}})
     write(f"assets/{NS}/models/item/{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{item}"}})
+
+# The talisman item shows the charge it will place with (the block_state component the block's loot table copies).
+write(f"assets/{NS}/items/talisman.json", {"model": {
+    "type": "minecraft:select",
+    "property": "minecraft:block_state",
+    "block_state_property": "charge",
+    "cases": [{"when": str(charge), "model": {"type": "minecraft:model", "model": f"{NS}:item/talisman_{charge}"}} for charge in range(8)],
+    "fallback": {"type": "minecraft:model", "model": f"{NS}:item/talisman_7"},
+}})
 
 # ---------------------------------------------------------------- language
 # Subtitles for the sounds come from tools/make_sounds.py (run that first).
@@ -134,7 +148,10 @@ write(f"assets/{NS}/lang/en_us.json", SUBTITLES | {
     "message.fromthemist.dawn": "Dawn. Night %s is behind you.",
     "message.fromthemist.escalate_1": "They were quicker tonight.",
     "message.fromthemist.escalate_2": "They are done being patient. Stone will not hold them long.",
-    "message.fromthemist.escalate_3": "There are more of them every night, and they do not stroll any more.",
+    "message.fromthemist.escalate_3": "There are more of them every night. They are in no hurry. They do not need to be.",
+    "message.fromthemist.dusk_talisman": "The talisman here has %s night(s) left in it.",
+    "message.fromthemist.dusk_cold": "The talisman here is cold. It will not hold tonight.",
+    "message.fromthemist.dusk_no_talisman": "There is no talisman hung near you.",
     "message.fromthemist.escalate_4": "Nothing you can build will slow them now. Only the ward.",
     "direction.fromthemist.north": "north",
     "direction.fromthemist.north_east": "north-east",

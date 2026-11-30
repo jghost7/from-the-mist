@@ -1,3 +1,10 @@
+## 1.0.1
+
+- The Hollow now move at a slow walk and never faster than a brisk one. You can always out-walk them.
+- The Hollow are close to silent: no sound at a distance, and only a quiet breath or the odd whisper when one is near.
+- The talisman shows its charge: a bar of seven notches on the block and the item, one lit per night left. It glows less as it drains.
+- Every dusk you are told how many nights the nearest talisman holds.
+
 ## 1.0.0
 
 First release.

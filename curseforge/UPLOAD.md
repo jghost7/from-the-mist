@@ -24,8 +24,8 @@ CurseForge takes the mod **jar** as it is. No zip.
 
 | Field | Value |
 |---|---|
-| File | `upload/from-the-mist-1.0.0.jar` |
-| Display name | From the Mist 1.0.0 (Fabric 26.3) |
+| File | `upload/from-the-mist-1.0.1.jar` |
+| Display name | From the Mist 1.0.1 (Fabric 26.3) |
 | Release type | Beta |
 | Game version | 26.3 |
 | Mod loader | Fabric |
@@ -48,5 +48,5 @@ the default hand. Screenshots from a real survival world will sell it better.
 
 ```
 gradlew build
-copy build\libs\from-the-mist-1.0.0.jar curseforge\upload\
+copy build\libs\from-the-mist-1.0.1.jar curseforge\upload\
 ```

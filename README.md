@@ -12,17 +12,22 @@ A horror survival mod for Minecraft Java 26.3 (Fabric). The goal is to last as m
    nights are left in it. Open the door at night and the ward is gone until you shut it.
    Behind a sealed ward you can sleep; anywhere else you cannot.
 4. **Each dawn costs the talisman a night.** You start with one that holds three. A crafted one holds seven.
+   The stone shows what it has left: a bar of seven notches under the mark, one lit per night, on the block and on
+   the item. It glows less as it drains and cracks on its last night, and every dusk you are told how many nights
+   the nearest one holds.
 5. **The Hollow get worse.** Every three nights survived they step up a stage, to a top stage of four:
 
    | Stage | Nights | Around you | Speed | Damage | Through a cobblestone wall | Can break |
    |---|---|---|---|---|---|---|
    | 0 | 0-2 | 3 | slow walk | 11 | 6 s per block | up to planks, stone, wooden doors |
-   | 1 | 3-5 | 5 | walk | 13 | 4 s | + iron doors' weaker cousins (hardness 4) |
-   | 2 | 6-8 | 7 | brisk | 15 | 3 s | + iron doors, iron bars (hardness 5) |
-   | 3 | 9-11 | 9 | jog | 17 | 2 s | hardness 6 |
-   | 4 | 12+ | 11 | near a player's run | 19 | 2 s | hardness 7 |
+   | 1 | 3-5 | 5 | slow walk | 13 | 4 s | + iron doors' weaker cousins (hardness 4) |
+   | 2 | 6-8 | 7 | walk | 15 | 3 s | + iron doors, iron bars (hardness 5) |
+   | 3 | 9-11 | 9 | walk | 17 | 2 s | hardness 6 |
+   | 4 | 12+ | 11 | brisk walk | 19 | 2 s | hardness 7 |
 
-   Obsidian and a sealed ward stop them at every stage. They also spawn closer in at each stage.
+   Obsidian and a sealed ward stop them at every stage. They also spawn closer in at each stage. They never run:
+   even at the last stage you can out-walk one. They are close to silent, too. You hear one breathe only when it
+   is within a few blocks.
 6. **The mist is a place that travels.** Every day or two a bank about 200 blocks across forms roughly 300 blocks
    from a player and drifts across the world for most of a day. A horn sounds and you are told which direction it
    is coming from; within 200 blocks of its edge you get a distance and bearing every ten seconds. It is aimed

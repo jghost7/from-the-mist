@@ -33,7 +33,7 @@ public final class ModContent {
 	public static final Block TALISMAN = Blocks.register(
 		ResourceKey.create(Registries.BLOCK, FromTheMist.id("talisman")),
 		TalismanBlock::new,
-		BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.8F, 6.0F).sound(SoundType.STONE).noCollision().noOcclusion().pushReaction(PushReaction.POPPED)
+		BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.8F, 6.0F).sound(SoundType.STONE).noCollision().noOcclusion().lightLevel(state -> state.getValue(TalismanBlock.CHARGE)) // it glows a little; less as it drains.pushReaction(PushReaction.POPPED)
 	);
 
 	public static final Item TALISMAN_ITEM = item("talisman", p -> new BlockItem(TALISMAN, p), new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());

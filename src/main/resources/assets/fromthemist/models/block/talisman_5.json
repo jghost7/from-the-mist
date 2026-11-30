@@ -1,7 +1,7 @@
 {
   "textures": {
-    "face": "fromthemist:block/talisman",
-    "particle": "fromthemist:block/talisman"
+    "face": "fromthemist:block/talisman_5",
+    "particle": "fromthemist:block/talisman_5"
   },
   "elements": [
     {

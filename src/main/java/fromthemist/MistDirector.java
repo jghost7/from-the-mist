@@ -197,6 +197,10 @@ public final class MistDirector {
 			if (timeOfDay >= DUSK_WARNING && timeOfDay < NIGHT_START) {
 				for (ServerPlayer player : level.players()) {
 					tell(level, player, Component.translatable("message.fromthemist.dusk"), ModSounds.DUSK_BELL, 3.0F, 1.0F);
+					// Every dusk, say how long the nearest talisman has, so nobody is surprised by a cold one.
+					int nights = nearestTalisman(level, state, player);
+					String key = nights < 0 ? "message.fromthemist.dusk_no_talisman" : nights == 0 ? "message.fromthemist.dusk_cold" : "message.fromthemist.dusk_talisman";
+					player.sendSystemMessage(Component.translatable(key, nights).withStyle(nights <= 1 ? ChatFormatting.RED : ChatFormatting.GRAY));
 				}
 			}
 		}
@@ -219,6 +223,22 @@ public final class MistDirector {
 		}
 
 		state.setDirty();
+	}
+
+	/** Nights left in the fullest talisman within 32 blocks of the player, or -1 if there is none. */
+	private static int nearestTalisman(final ServerLevel level, final MistState state, final ServerPlayer player) {
+		int best = -1;
+		for (long key : state.talismans) {
+			BlockPos pos = BlockPos.of(key);
+			if (player.blockPosition().closerThan(pos, 32.0) && level.isLoaded(pos)) {
+				BlockState block = level.getBlockState(pos);
+				if (block.is(ModContent.TALISMAN)) {
+					best = Math.max(best, block.getValue(TalismanBlock.CHARGE));
+				}
+			}
+		}
+
+		return best;
 	}
 
 	/** Every dawn each hanging talisman has one night less in it. */

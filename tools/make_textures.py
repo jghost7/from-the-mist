@@ -211,7 +211,8 @@ save(img, "entity", "colossus.png")
 
 
 # ---------------------------------------------------------------- Talisman (item + block face, 16x16)
-def talisman(cracked):
+# One texture per charge, 0 to 7. A bar of seven notches is cut under the mark; each lit notch is a night left.
+def talisman(charge):
     t = noise((16, 16), (124, 122, 114), 7, 41)
     px = t.load()
     for y in range(16):
@@ -222,27 +223,29 @@ def talisman(cracked):
             elif x in (2, 13) or y in (1, 14):
                 px[x, y] = (84, 82, 78, 255)
     carve = (44, 34, 30, 255)
-    glow = (176, 62, 44, 255)
-    # an original mark: a ring, a slit pupil, three strokes beneath
-    for (x, y) in ((6, 4), (7, 3), (8, 3), (9, 4), (10, 5), (10, 6), (9, 7), (8, 8), (7, 8), (6, 7), (5, 6), (5, 5)):
+    glow = (224, 84, 50, 255)
+    ember = (150, 52, 38, 255)
+    # an original mark: a ring with a slit pupil, alight while there is anything left in the stone
+    for (x, y) in ((6, 3), (7, 2), (8, 2), (9, 3), (10, 4), (10, 5), (9, 6), (8, 7), (7, 7), (6, 6), (5, 5), (5, 4)):
         px[x, y] = carve
-    for y in (4, 5, 6, 7):
-        px[7, y] = glow if not cracked else carve
-        px[8, y] = glow if not cracked else carve
-    for x in (5, 7, 8, 10):
-        px[x, 10] = carve
-        px[x, 11] = carve
-    px[7, 12] = carve
-    px[8, 12] = carve
+    for y in (3, 4, 5, 6):
+        px[7, y] = (glow if charge > 1 else ember) if charge > 0 else carve
+        px[8, y] = (glow if charge > 1 else ember) if charge > 0 else carve
+    # the seven notches, filled from the left
+    for i in range(7):
+        x = 4 + i
+        for y in (10, 11, 12):
+            px[x, y] = glow if i < charge and y != 12 else (ember if i < charge else carve)
+    px[3, 11] = carve
+    px[11, 11] = carve
     px[7, 0] = (70, 56, 40, 255)   # cord
     px[8, 0] = (70, 56, 40, 255)
-    if cracked:
-        for (x, y) in ((11, 2), (10, 3), (10, 4), (9, 5), (9, 6), (8, 7), (8, 8), (7, 9), (6, 10), (6, 11), (5, 12), (4, 13)):
+    if charge <= 1:                # nearly spent: it cracks
+        for (x, y) in ((11, 2), (10, 3), (11, 4), (11, 5), (10, 6), (10, 7), (9, 8), (9, 9), (12, 3)):
             px[x, y] = (24, 22, 22, 255)
     return t
 
 
-save(talisman(False), "item", "talisman.png")
 def opaque(t):
     px = t.load()
     for y in range(16):
@@ -252,8 +255,13 @@ def opaque(t):
     return t
 
 
-save(opaque(talisman(False)), "block", "talisman.png")
-save(opaque(talisman(True)), "block", "talisman_cracked.png")
+for old in ("block/talisman.png", "block/talisman_cracked.png"):
+    if os.path.exists(os.path.join(TEX, old)):
+        os.remove(os.path.join(TEX, old))
+for charge in range(8):
+    save(talisman(charge), "item", f"talisman_{charge}.png")
+    save(opaque(talisman(charge)), "block", f"talisman_{charge}.png")
+save(talisman(7), "item", "talisman.png")
 
 # ---------------------------------------------------------------- Mist essence (16x16)
 t = Image.new("RGBA", (16, 16), (0, 0, 0, 0))

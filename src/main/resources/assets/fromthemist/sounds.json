@@ -18,9 +18,11 @@
   },
   "hollow.idle": {
     "sounds": [
+      "fromthemist:hollow_breath",
+      "fromthemist:hollow_breath",
+      "fromthemist:hollow_breath",
       "fromthemist:hollow_whisper_1",
-      "fromthemist:hollow_whisper_2",
-      "fromthemist:hollow_breath"
+      "fromthemist:hollow_whisper_2"
     ],
     "subtitle": "subtitles.fromthemist.hollow.idle"
   },

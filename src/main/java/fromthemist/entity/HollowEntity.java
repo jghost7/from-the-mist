@@ -39,6 +39,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class HollowEntity extends Monster {
 	private static final double SENSE_RANGE = 48.0;
+	/** A slow, unhurried walk: well under a zombie's pace. A player can always out-walk one; the danger is that they never stop. */
+	private static final double WALK = 0.14;
 	private Vec3 lastCheck = Vec3.ZERO;
 	private @Nullable BlockPos breaking;
 	private int breakProgress;
@@ -53,7 +55,7 @@ public class HollowEntity extends Monster {
 	public static AttributeSupplier.Builder createAttributes() {
 		return Monster.createMonsterAttributes()
 			.add(Attributes.MAX_HEALTH, 40.0)
-			.add(Attributes.MOVEMENT_SPEED, 0.2)
+			.add(Attributes.MOVEMENT_SPEED, WALK)
 			.add(Attributes.ATTACK_DAMAGE, 11.0)
 			.add(Attributes.FOLLOW_RANGE, SENSE_RANGE)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.9);
@@ -98,7 +100,7 @@ public class HollowEntity extends Monster {
 
 		// Every few nights survived they are quicker, stronger, and through a wall sooner.
 		int stage = MistDirector.stage(level);
-		this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.2 + 0.025 * stage);
+		this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(WALK + 0.012 * stage); // never more than a brisk walk
 		this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(11.0 + 2.0 * stage);
 
 		LivingEntity target = this.getTarget();
@@ -235,21 +237,28 @@ public class HollowEntity extends Monster {
 
 	@Override
 	public int getAmbientSoundInterval() {
-		return 260;
+		return 900;
 	}
 
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
-		return ModSounds.HOLLOW_IDLE;
+		// Silent at a distance. Only when one is close do you hear it breathe, and now and then say something.
+		LivingEntity target = this.getTarget();
+		return target != null && this.distanceToSqr(target) < 14.0 * 14.0 ? ModSounds.HOLLOW_IDLE : null;
 	}
 
 	@Override
-	protected SoundEvent getHurtSound(final DamageSource source) {
-		return ModSounds.HOLLOW_IDLE; // hitting one gets you a whisper, nothing more
+	protected float getSoundVolume() {
+		return 0.4F;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
+		return null; // hitting one gets you nothing at all
 	}
 
 	@Override
 	public float getVoicePitch() {
-		return 0.9F + this.random.nextFloat() * 0.15F;
+		return 0.8F + this.random.nextFloat() * 0.12F;
 	}
 }

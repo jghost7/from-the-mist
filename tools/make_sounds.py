@@ -281,11 +281,12 @@ def slow(x, factor):
 
 
 def recordings():
-    whisper = trim(load("hollow_whisper_1"))
-    save("hollow_whisper_1", reverb(fade(highpass(whisper, 150), 0.05, 0.3), 1.4, 0.35), 0.8)
-    whisper = clip(trim(load("hollow_whisper_2")), 0.5, 4.5)
-    save("hollow_whisper_2", reverb(fade(highpass(whisper, 150), 0.2, 0.6), 1.4, 0.35), 0.8)
-    save("hollow_breath", reverb(fade(clip(trim(load("hollow_breath")), 0.0, 4.5), 0.1, 0.8), 1.0, 0.25), 0.8)
+    # The Hollow are meant to be barely heard: slowed down, the top end taken off, set back in a long room, and quiet.
+    whisper = slow(trim(load("hollow_whisper_1")), 6 / 5)
+    save("hollow_whisper_1", reverb(fade(lowpass(highpass(whisper, 150), 3200), 0.4, 0.8), 2.0, 0.5, 1800), 0.45)
+    whisper = slow(clip(trim(load("hollow_whisper_2")), 0.5, 3.0), 6 / 5)
+    save("hollow_whisper_2", reverb(fade(lowpass(highpass(whisper, 150), 2800), 0.6, 1.0), 2.0, 0.55, 1800), 0.4)
+    save("hollow_breath", reverb(fade(lowpass(clip(trim(load("hollow_breath")), 0.0, 4.5), 4000), 0.3, 1.0), 1.4, 0.35, 2000), 0.5)
     for i in (1, 2):
         knock = trim(load(f"hollow_knock_{i}"), 0.05)
         save(f"hollow_knock_{i}", reverb(fade(clip(knock, 0.0, 2.5), 0.002, 0.2), 0.8, 0.2))
@@ -306,7 +307,8 @@ EVENTS = {
     "mist.loop": (["mist_loop"], None),
     "mist.horn": (["mist_horn"], "A horn in the distance"),
     "dusk.bell": (["dusk_bell"], "A bell tolls"),
-    "hollow.idle": (["hollow_whisper_1", "hollow_whisper_2", "hollow_breath"], "Something whispers"),
+    # Mostly breath; a whisper is the exception.
+    "hollow.idle": (["hollow_breath", "hollow_breath", "hollow_breath", "hollow_whisper_1", "hollow_whisper_2"], "Something breathes"),
     "hollow.knock": (["hollow_knock_1", "hollow_knock_2"], "Knocking"),
     "skitterer.idle": (["skitterer_idle_1", "skitterer_idle_2"], "Skitterer chitters"),
     "skitterer.hurt": (["skitterer_hurt"], "Skitterer shrieks"),
